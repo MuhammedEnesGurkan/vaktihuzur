@@ -1,0 +1,64 @@
+name: vakit_huzur
+description: Namaz vakitleri, ezan alarmı, günün ayeti ve hadisi.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  flutter_riverpod: ^3.5.0
+  http: ^1.6.0
+  hive_ce: ^2.24.0
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  geolocator: ^14.1.2
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  intl: ^0.20.3
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/branding/splash_logo.png
+  fonts:
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/icon.png
+  remove_alpha_ios: true
+  adaptive_icon_background: "#145C46"
+  adaptive_icon_foreground: assets/branding/icon_foreground.png
+
+flutter_native_splash:
+  color: "#F7F4EB"
+  image: assets/branding/splash_logo.png
+  color_dark: "#121C18"
+  image_dark: assets/branding/splash_logo.png
+  android_12:
+    color: "#F7F4EB"
+    image: assets/branding/icon_foreground.png
+    icon_background_color: "#145C46"
+    color_dark: "#121C18"
+    image_dark: assets/branding/icon_foreground.png
+    icon_background_color_dark: "#145C46"

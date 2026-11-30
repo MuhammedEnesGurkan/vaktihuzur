@@ -1,0 +1,78 @@
+# Tag "android-vX.Y.Z" -> Android release with APK.
+# Tag "ios-vX.Y.Z"     -> iOS release with an UNSIGNED .ipa (built on macOS).
+name: Release
+
+on:
+  push:
+    tags: ['android-v*', 'ios-v*']
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+
+jobs:
+  android:
+    if: startsWith(github.ref_name, 'android-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build apk --release
+      - run: mv build/app/outputs/flutter-apk/app-release.apk VakitHuzur-${{ github.ref_name }}.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Android ${{ github.ref_name }}
+          files: VakitHuzur-${{ github.ref_name }}.apk
+          body: |
+            ## Vakit-i Huzur – Android
+
+            **Kurulum:** `VakitHuzur-${{ github.ref_name }}.apk` dosyasını telefona indirip açın
+            ("Bilinmeyen kaynaklardan yüklemeye" izin vermeniz gerekebilir). Android 7.0+.
+
+            İlk açılışta şehrinizi seçin; bildirim ve "Alarmlar ve hatırlatıcılar" iznini verirseniz
+            ezan alarmları tam vaktinde çalar.
+
+            > Not: Bu APK geliştirici (debug) anahtarıyla imzalıdır; Play Store'a yüklenemez.
+            > Mağaza sürümü için kendi imzalama anahtarınız gerekir.
+
+  ios:
+    if: startsWith(github.ref_name, 'ios-v')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      # Package Runner.app as an (unsigned) .ipa
+      - run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr VakitHuzur-${{ github.ref_name }}-unsigned.ipa Payload
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: iOS ${{ github.ref_name }}
+          files: VakitHuzur-${{ github.ref_name }}-unsigned.ipa
+          body: |
+            ## Vakit-i Huzur – iOS
+
+            Bu `.ipa` **imzasızdır** (Apple geliştirici hesabı olmadan derlendi). iPhone'a doğrudan
+            kurulamaz; AltStore veya Sideloadly gibi araçlarla kendi Apple ID'nizle imzalanarak
+            yüklenebilir. App Store / TestFlight dağıtımı için Apple Developer hesabı ve imzalama gerekir.
+
+            iOS'ta bildirim sesleri 30 saniyeyle sınırlı olduğundan ezan yerine kısa bir uyarı sesi çalar.
