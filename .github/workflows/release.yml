@@ -27,6 +27,19 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Release signing key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "ANDROID_KEYSTORE_BASE64 secret missing"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          {
+            echo "storePassword=$KEY_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=vakithuzur"
+            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks"
+          } > android/key.properties
       - run: flutter pub get
       - run: flutter test
       - run: flutter build apk --release
@@ -44,8 +57,8 @@ jobs:
             İlk açılışta şehrinizi seçin; bildirim ve "Alarmlar ve hatırlatıcılar" iznini verirseniz
             ezan alarmları tam vaktinde çalar.
 
-            > Not: Bu APK geliştirici (debug) anahtarıyla imzalıdır; Play Store'a yüklenemez.
-            > Mağaza sürümü için kendi imzalama anahtarınız gerekir.
+            > Daha önce **1.0.0** sürümünü veya başka bir derlemeyi kurduysanız önce onu kaldırın
+            > (eski sürüm farklı bir anahtarla imzalıydı). Bu sürümden itibaren güncellemeler doğrudan kurulur.
 
   ios:
     if: startsWith(github.ref_name, 'ios-v')

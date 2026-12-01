@@ -49,6 +49,10 @@ dart run flutter_launcher_icons
 dart run flutter_native_splash:create
 ```
 
+İmzalama: Release APK, `android/key.properties` (gitignore'da) varsa o anahtarla imzalanır; yoksa debug
+anahtarına düşer. CI anahtarı `ANDROID_KEYSTORE_BASE64` ve `ANDROID_KEY_PASSWORD` secret'larından alır.
+Anahtarı kaybetmek, kullanıcıların güncelleme alamaması demektir — yedeğini saklayın.
+
 Windows notu: Pub önbelleği (C:) ile proje farklı sürücüdeyse Kotlin artımlı derleme bozulur;
 `android/gradle.properties` içinde `kotlin.incremental=false` bu yüzden açık.
 
